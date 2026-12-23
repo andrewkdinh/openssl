@@ -27,7 +27,37 @@
 #define RSA3072_PUBLIC_MAX (4 + 2 * RSA3072_DER_INTEGER_MAX)
 #define RSA3072_PRIVATE_MAX (4 + 3 + 8 * RSA3072_DER_INTEGER_MAX)
 
-static const unsigned char prefix[] = "CompositeAlgorithmSignatures2025";
+/* RFC 10073 prefix and labels are ASCII */
+#define COMPSIG_LABEL "\x43\x4f\x4d\x50\x53\x49\x47\x2d"
+#define LABEL_44_ED25519_SHA512                                        \
+    COMPSIG_LABEL                                                      \
+    "\x4d\x4c\x44\x53\x41\x34\x34\x2d\x45\x64\x32\x35\x35\x31\x39\x2d" \
+    "\x53\x48\x41\x35\x31\x32"
+#define LABEL_44_ECDSA_P256_SHA256                                     \
+    COMPSIG_LABEL                                                      \
+    "\x4d\x4c\x44\x53\x41\x34\x34\x2d\x45\x43\x44\x53\x41\x2d\x50\x32" \
+    "\x35\x36\x2d\x53\x48\x41\x32\x35\x36"
+#define LABEL_65_RSA3072_PSS_SHA512                                    \
+    COMPSIG_LABEL                                                      \
+    "\x4d\x4c\x44\x53\x41\x36\x35\x2d\x52\x53\x41\x33\x30\x37\x32\x2d" \
+    "\x50\x53\x53\x2d\x53\x48\x41\x35\x31\x32"
+#define LABEL_65_ECDSA_P256_SHA512                                     \
+    COMPSIG_LABEL                                                      \
+    "\x4d\x4c\x44\x53\x41\x36\x35\x2d\x45\x43\x44\x53\x41\x2d\x50\x32" \
+    "\x35\x36\x2d\x53\x48\x41\x35\x31\x32"
+#define LABEL_65_ED25519_SHA512                                        \
+    COMPSIG_LABEL                                                      \
+    "\x4d\x4c\x44\x53\x41\x36\x35\x2d\x45\x64\x32\x35\x35\x31\x39\x2d" \
+    "\x53\x48\x41\x35\x31\x32"
+#define LABEL_87_ECDSA_P384_SHA512                                     \
+    COMPSIG_LABEL                                                      \
+    "\x4d\x4c\x44\x53\x41\x38\x37\x2d\x45\x43\x44\x53\x41\x2d\x50\x33" \
+    "\x38\x34\x2d\x53\x48\x41\x35\x31\x32"
+
+static const unsigned char prefix[] = {
+    "\x43\x6f\x6d\x70\x6f\x73\x69\x74\x65\x41\x6c\x67\x6f\x72\x69\x74"
+    "\x68\x6d\x53\x69\x67\x6e\x61\x74\x75\x72\x65\x73\x32\x30\x32\x35"
+};
 
 struct rfc10073_info_st {
     int nid;
@@ -49,32 +79,32 @@ struct rfc10073_info_st {
 
 static const RFC10073_INFO profiles[] = {
 #ifndef OPENSSL_NO_ECX
-    { NID_ML_DSA_44_Ed25519_SHA512, "COMPSIG-MLDSA44-Ed25519-SHA512",
+    { NID_ML_DSA_44_Ed25519_SHA512, LABEL_44_ED25519_SHA512,
         "SHA512", 64, "ML-DSA-44", 1312, 2420, "ED25519", "ED25519",
         NULL, NULL, 0, 32, 32, 64 },
 #endif
 #ifndef OPENSSL_NO_EC
-    { NID_ML_DSA_44_ECDSA_P256_SHA256, "COMPSIG-MLDSA44-ECDSA-P256-SHA256",
+    { NID_ML_DSA_44_ECDSA_P256_SHA256, LABEL_44_ECDSA_P256_SHA256,
         "SHA256", 32, "ML-DSA-44", 1312, 2420, "EC", "ECDSA",
         "SHA256", "prime256v1", 0, 65, 51, 72 },
 #endif
 #ifndef OPENSSL_NO_RSA
-    { NID_ML_DSA_65_RSA3072_PSS_SHA512, "COMPSIG-MLDSA65-RSA3072-PSS-SHA512",
+    { NID_ML_DSA_65_RSA3072_PSS_SHA512, LABEL_65_RSA3072_PSS_SHA512,
         "SHA512", 64, "ML-DSA-65", 1952, 3309, "RSA", "RSA",
         "SHA256", NULL, 3072, RSA3072_PUBLIC_MAX, RSA3072_PRIVATE_MAX, 384 },
 #endif
 #ifndef OPENSSL_NO_EC
-    { NID_ML_DSA_65_ECDSA_P256_SHA512, "COMPSIG-MLDSA65-ECDSA-P256-SHA512",
+    { NID_ML_DSA_65_ECDSA_P256_SHA512, LABEL_65_ECDSA_P256_SHA512,
         "SHA512", 64, "ML-DSA-65", 1952, 3309, "EC", "ECDSA",
         "SHA256", "prime256v1", 0, 65, 51, 72 },
 #endif
 #ifndef OPENSSL_NO_ECX
-    { NID_ML_DSA_65_Ed25519_SHA512, "COMPSIG-MLDSA65-Ed25519-SHA512",
+    { NID_ML_DSA_65_Ed25519_SHA512, LABEL_65_ED25519_SHA512,
         "SHA512", 64, "ML-DSA-65", 1952, 3309, "ED25519", "ED25519",
         NULL, NULL, 0, 32, 32, 64 },
 #endif
 #ifndef OPENSSL_NO_EC
-    { NID_ML_DSA_87_ECDSA_P384_SHA512, "COMPSIG-MLDSA87-ECDSA-P384-SHA512",
+    { NID_ML_DSA_87_ECDSA_P384_SHA512, LABEL_87_ECDSA_P384_SHA512,
         "SHA512", 64, "ML-DSA-87", 2592, 4627, "EC", "ECDSA",
         "SHA384", "secp384r1", 0, 97, 64, 104 },
 #endif
@@ -637,4 +667,136 @@ int ossl_rfc10073_key_encode_private(const RFC10073_KEY *key,
     unsigned char *out, size_t out_size, size_t *out_len)
 {
     return encode_key(key, out, out_size, out_len, 1);
+}
+
+static int mprime_valid(const RFC10073_INFO *info, const unsigned char *mprime,
+    size_t mprime_len)
+{
+    size_t prefix_len = sizeof(prefix) - 1;
+    size_t label_len = strlen(info->label);
+    size_t ctx_offset = prefix_len + label_len;
+
+    return mprime != NULL && mprime_len > ctx_offset
+        && mprime_len == ctx_offset + 1 + mprime[ctx_offset] + info->ph_size
+        && memcmp(mprime, prefix, prefix_len) == 0
+        && memcmp(mprime + prefix_len, info->label, label_len) == 0;
+}
+
+static int component_signature(const RFC10073_ALGS *algs, EVP_PKEY *pkey,
+    int ml_dsa, const unsigned char *mprime, size_t mprime_len,
+    unsigned char *sig_out, size_t *sig_out_len,
+    const unsigned char *sig_in, size_t sig_in_len)
+{
+    const RFC10073_INFO *info = algs->info;
+    EVP_SIGNATURE *signature = ml_dsa ? algs->ml_dsa_sig : algs->trad_sig;
+    EVP_PKEY_CTX *ctx = NULL;
+    OSSL_PARAM params[7];
+    unsigned char digest[EVP_MAX_MD_SIZE];
+    const unsigned char *input = mprime;
+    size_t input_len = mprime_len, n = 0;
+    unsigned int digest_len = 0;
+    int salt_len = 32;
+    int raw = !ml_dsa && algs->trad_md != NULL;
+    int ok;
+
+    if (ml_dsa) {
+        params[n++] = OSSL_PARAM_construct_octet_string(
+            OSSL_SIGNATURE_PARAM_CONTEXT_STRING, (void *)info->label, strlen(info->label));
+    } else if (raw) {
+        if (!EVP_Digest(mprime, mprime_len, digest, &digest_len, algs->trad_md, NULL))
+            return 0;
+        input = digest;
+        input_len = digest_len;
+        params[n++] = OSSL_PARAM_construct_utf8_string(OSSL_SIGNATURE_PARAM_DIGEST,
+            (char *)info->trad_digest, 0);
+        if (algs->propq != NULL)
+            params[n++] = OSSL_PARAM_construct_utf8_string(OSSL_SIGNATURE_PARAM_PROPERTIES,
+                algs->propq, 0);
+        if (info->rsa_bits != 0) {
+            params[n++] = OSSL_PARAM_construct_utf8_string(OSSL_SIGNATURE_PARAM_PAD_MODE,
+                OSSL_PKEY_RSA_PAD_MODE_PSS, 0);
+            params[n++] = OSSL_PARAM_construct_utf8_string(OSSL_SIGNATURE_PARAM_MGF1_DIGEST,
+                (char *)info->trad_digest, 0);
+            params[n++] = OSSL_PARAM_construct_int(OSSL_SIGNATURE_PARAM_PSS_SALTLEN,
+                &salt_len);
+            if (algs->propq != NULL)
+                params[n++] = OSSL_PARAM_construct_utf8_string(OSSL_SIGNATURE_PARAM_MGF1_PROPERTIES,
+                    algs->propq, 0);
+        }
+    }
+    params[n] = OSSL_PARAM_construct_end();
+
+    ctx = EVP_PKEY_CTX_new_from_pkey(algs->libctx, pkey, algs->propq);
+    if (ctx == NULL)
+        return 0;
+    if (sig_out != NULL) {
+        if (raw)
+            ok = EVP_PKEY_sign_init_ex2(ctx, signature, params);
+        else
+            ok = EVP_PKEY_sign_message_init(ctx, signature, params);
+        ok = ok > 0 && EVP_PKEY_sign(ctx, sig_out, sig_out_len, input, input_len) > 0;
+    } else {
+        if (raw)
+            ok = EVP_PKEY_verify_init_ex2(ctx, signature, params);
+        else
+            ok = EVP_PKEY_verify_message_init(ctx, signature, params);
+        ok = ok > 0 && EVP_PKEY_verify(ctx, sig_in, sig_in_len, input, input_len) == 1;
+    }
+    EVP_PKEY_CTX_free(ctx);
+    return ok;
+}
+
+static int trad_sig_size_valid(const RFC10073_INFO *info, size_t sig_len)
+{
+    if (info->group_name != NULL)
+        return sig_len > 0 && sig_len <= info->trad_sig_max;
+    return sig_len == info->trad_sig_max;
+}
+
+int ossl_rfc10073_sign(const RFC10073_ALGS *algs, const RFC10073_KEY *key,
+    const unsigned char *mprime, size_t mprime_len,
+    unsigned char *sig, size_t sig_size, size_t *sig_len)
+{
+    const RFC10073_INFO *info = algs->info;
+    size_t ml_dsa_len = info->ml_dsa_sig_size;
+    size_t trad_len = info->trad_sig_max;
+    unsigned char *trad;
+    int ok;
+
+    if (key->info != info || !key->has_private || sig == NULL || sig_len == NULL
+        || !mprime_valid(info, mprime, mprime_len) || sig_size <= ml_dsa_len
+        || (info->group_name == NULL && sig_size - ml_dsa_len < trad_len))
+        return 0;
+    trad = OPENSSL_malloc(trad_len);
+    if (trad == NULL)
+        return 0;
+    ok = component_signature(algs, key->trad, 0, mprime, mprime_len,
+             trad, &trad_len, NULL, 0)
+        && trad_sig_size_valid(info, trad_len)
+        && sig_size - ml_dsa_len >= trad_len
+        && component_signature(algs, key->ml_dsa, 1, mprime, mprime_len,
+            sig, &ml_dsa_len, NULL, 0)
+        && ml_dsa_len == info->ml_dsa_sig_size;
+    if (ok) {
+        memcpy(sig + ml_dsa_len, trad, trad_len);
+        *sig_len = ml_dsa_len + trad_len;
+    }
+    OPENSSL_free(trad);
+    return ok;
+}
+
+int ossl_rfc10073_verify(const RFC10073_ALGS *algs, const RFC10073_KEY *key,
+    const unsigned char *mprime, size_t mprime_len,
+    const unsigned char *sig, size_t sig_len)
+{
+    const RFC10073_INFO *info = algs->info;
+    size_t ml_dsa_len = info->ml_dsa_sig_size;
+
+    return key->info == info && sig != NULL && sig_len > ml_dsa_len
+        && trad_sig_size_valid(info, sig_len - ml_dsa_len)
+        && mprime_valid(info, mprime, mprime_len)
+        && component_signature(algs, key->ml_dsa, 1, mprime, mprime_len,
+            NULL, NULL, sig, ml_dsa_len)
+        && component_signature(algs, key->trad, 0, mprime, mprime_len,
+            NULL, NULL, sig + ml_dsa_len, sig_len - ml_dsa_len);
 }
