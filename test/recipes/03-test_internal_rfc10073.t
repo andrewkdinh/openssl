@@ -8,11 +8,12 @@
 
 use OpenSSL::Test;
 
-use OpenSSL::Test qw/:DEFAULT/;
+use OpenSSL::Test qw/:DEFAULT data_file/;
 use OpenSSL::Test::Utils;
 
 setup("test_internal_rfc10073");
 plan skip_all => 'ML-DSA is disabled' if disabled('ml-dsa');
 plan tests => 1;
 
-ok(run(test(["rfc10073_test"])));
+ok(run(test(["rfc10073_test", map { data_file("profile-$_.pem") }
+    (39, 40, 41, 45, 48, 49)])));
