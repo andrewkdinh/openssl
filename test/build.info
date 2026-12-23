@@ -365,6 +365,11 @@ IF[{- !$disabled{tests} -}]
   ENDIF
 
   IF[{- !$disabled{'ml-dsa'} -}]
+    PROGRAMS{noinst}=rfc10073_test
+    SOURCE[rfc10073_test]=rfc10073_test.c
+    INCLUDE[rfc10073_test]=../include ../apps/include ../providers/common/include
+    DEPEND[rfc10073_test]=../libcrypto.a libtestutil.a
+
     PROGRAMS{noinst}=ml_dsa_test
     SOURCE[ml_dsa_test]=ml_dsa_test.c
     INCLUDE[ml_dsa_test]=../include ../apps/include
